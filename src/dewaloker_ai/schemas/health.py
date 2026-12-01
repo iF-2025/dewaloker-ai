@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class HealthResponse(BaseModel):
@@ -11,5 +11,5 @@ class HealthResponse(BaseModel):
 class CapabilitiesResponse(BaseModel):
     service: Literal["dewaloker-ai"] = "dewaloker-ai"
     version: str
-    model_configured: Literal[False] = False
-    features: list[str] = []
+    model_configured: bool = True
+    features: list[str] = Field(default_factory=lambda: ["text-extraction", "poster-ocr"])

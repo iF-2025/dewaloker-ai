@@ -9,6 +9,8 @@ dependencies = [
   "uvicorn[standard]==0.54.0",
   "pydantic-settings==2.16.3",
   "httpx==0.28.1",
+  "scikit-learn>=1.7,<2",
+  "pillow>=11,<13",
 ]
 
 [dependency-groups]

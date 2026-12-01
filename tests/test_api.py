@@ -22,11 +22,11 @@ def test_health(client: TestClient, path: str) -> None:
     assert response.headers["Cache-Control"] == "no-store"
 
 
-def test_capabilities_does_not_claim_model_support(client: TestClient) -> None:
+def test_capabilities_lists_extraction(client: TestClient) -> None:
     response = client.get("/api/v1/capabilities")
     assert response.status_code == 200
-    assert response.json()["model_configured"] is False
-    assert response.json()["features"] == []
+    assert response.json()["model_configured"] is True
+    assert response.json()["features"] == ["text-extraction", "poster-ocr"]
 
 
 def test_openapi(client: TestClient) -> None:

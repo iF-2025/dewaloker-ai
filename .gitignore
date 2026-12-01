@@ -11,6 +11,8 @@ __pycache__/
 .coverage
 coverage.xml
 htmlcov/
+/evaluation-report.json
+/model-ekstraksi.joblib
 dist/
 build/
 *.log

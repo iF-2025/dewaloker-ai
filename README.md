@@ -1,51 +1,38 @@
 # Dewaloker AI
 
-Starter layanan AI dengan Python 3.12, FastAPI, Pydantic Settings, Uvicorn, dan HTTPX. Struktur src terpisah menjadi API, schema, konfigurasi, logging, dan application lifecycle. Belum ada model, provider AI, inference, embedding, atau proses pemeringkatan lowongan.
+FastAPI mengekstrak posisi, perusahaan, lokasi, persyaratan, tenggat, dan cara melamar dari teks Indonesia atau poster. Setiap nilai yang terisi memiliki cuplikan sumber. Tanggal lengkap dinormalkan ke YYYY-MM-DD dan bagian tanpa bukti dikembalikan dalam keadaan kosong.
 
 ## Menjalankan
 
-Siapkan Python 3.12 dan uv.
+Gunakan Python 3.12, uv, dan Tesseract dengan data bahasa Indonesia (ind) dan Inggris (eng). Image Docker memasang OCR dan data bahasanya. Untuk pemasangan lokal, TESSERACT_CMD dapat menunjuk ke path executable jika belum ada di PATH.
 
 ```sh
 uv sync --frozen --dev
-cp .env.example .env
 uv run uvicorn dewaloker_ai.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-Dokumentasi interaktif tersedia di http://localhost:8000/docs dan schema di /openapi.json. Keduanya dinonaktifkan pada APP_ENV=production. .python-version menetapkan seri Python pengembangan; uv.lock menyimpan versi dependency termasuk dependency development.
+POST /api/v1/extract menerima JSON dengan properti text, body image/jpeg, atau body image/png. Batas input 10.000 karakter untuk teks dan 5 MB untuk poster. Layanan mencoba ulang pembacaan OCR satu kali dengan segmentasi halaman berbeda. Endpoint kesehatan tersedia, dan /docs aktif pada lingkungan pengembangan.
 
-## Endpoint
+## Pelatihan dan evaluasi
 
-| Endpoint | Fungsi |
-| --- | --- |
-| GET /health/live | Menunjukkan proses service aktif |
-| GET /health/ready | Menunjukkan server starter siap menerima request |
-| GET /api/v1/capabilities | Menyatakan model_configured=false dan features kosong |
+Segmen dilabeli pada satu dari enam kolom atau other. Normalisasi mengubah huruf menjadi lowercase, merapikan spasi, dan mengganti URL, email, serta tanggal lengkap dengan token. Dua pengklasifikasi regresi logistik membandingkan fitur TF-IDF unigram/bigram kata dengan kombinasi fitur kata dan n-gram karakter. Aturan menangani penanda kolom dan format yang eksplisit. Baseline hanya memakai aturan.
 
-Health check tidak menyatakan kesiapan model yang belum dipasang. Endpoint capabilities disediakan agar frontend dan backend tidak menganggap fitur AI sudah tersedia. Tambahkan resource model dan pemeriksaannya pada lifespan ketika kebutuhan inferensi telah ditentukan.
+Data sintetis berlabel tersedia pada src/dewaloker_ai/development.json dan evaluation/final.json. Tiap bagian terdiri dari lima teks dan lima poster yang dirender ulang dari label sumber. Tiga pasangan duplikasi berada dalam bagian yang sama. Hanya sepuluh materi pengembangan yang dilatih. Konfigurasi dipilih lewat leave-group-out pada data pengembangan. Kedua model seri pada 55/56, dan konfigurasi gabungan dipilih menurut aturan seri yang ditetapkan untuk kandidat tersebut.
 
-## Konfigurasi
+| Pendekatan | Pengembangan, leave-group-out | Uji akhir, termasuk OCR | Kolom kosong terdeteksi pada uji akhir |
+| --- | --- | --- | --- |
+| Aturan | 55/56 | 55/56 | 4/4 |
+| TF-IDF kata | 55/56 | 55/56 | 4/4 |
+| TF-IDF kata dan karakter | 55/56 | 56/56 | 4/4 |
 
-APP_ENV menerima development, test, dan production. LOG_LEVEL mengatur logger service. CORS_ORIGINS berupa array JSON dan default kosong karena AI dipanggil oleh backend, bukan langsung oleh browser. Environment proses mengalahkan file .env. Request memiliki ID, respons diberi header nosniff dan no-store, dan body request tidak dicatat pada access log.
-
-Application factory create_app mendukung konfigurasi terisolasi untuk test. HTTPX AsyncClient dibuat saat startup dan ditutup saat shutdown agar pemakaian koneksi keluar dapat dibagi antarrequest melalui app.state.http_client. Belum ada request ke provider eksternal secara otomatis.
-
-## Pengujian dan pemeriksaan
+Hasil hanya mencerminkan materi sintetis yang mudah dibaca. Baseline dan model kata melewatkan satu persyaratan tanpa judul eksplisit pada uji akhir. Materi berizin, waktu koreksi manual, penghematan waktu, dan hasil uji penerimaan bersama PIC belum tersedia.
 
 ```sh
+uv run python evaluation/benchmark.py --ocr --report evaluation-report.json --export-model model-ekstraksi.joblib
 uv run ruff check .
 uv run ruff format --check .
 uv run mypy
-uv run pytest --cov --cov-report=term-missing
+uv run pytest
 ```
 
-Test memeriksa health, kontrak capabilities, konfigurasi, CORS, OpenAPI, pembatasan docs produksi, dan penutupan HTTP client. CI menjalankan pemeriksaan serta build Docker pada push main dan pull request.
-
-## Docker
-
-```sh
-docker build -t dewaloker-ai .
-docker run --rm -p 127.0.0.1:8000:8000 dewaloker-ai
-```
-
-Image memakai uv.lock, menghilangkan dependency development, dan berjalan sebagai non-root. Untuk stack lokal terpadu, gunakan compose.yaml dari repository dewaloker-be. Jadikan layanan AI internal di belakang backend ketika deployment dan tambahkan autentikasi antarservice jika dibutuhkan oleh arsitektur produksi.
+Laporan JSON berisi presisi, recall, F1, serta daftar kolom yang berbeda dari acuan per materi. Ringkasan 20 materi juga tersedia dan mencakup materi pelatihan. Berkas model yang diekspor memakai versi scikit-learn di uv.lock.

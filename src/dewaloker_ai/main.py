@@ -11,6 +11,7 @@ from starlette.middleware.base import RequestResponseEndpoint
 from starlette.responses import JSONResponse, Response
 
 from dewaloker_ai import __version__
+from dewaloker_ai.api.extraction import router as extraction_router
 from dewaloker_ai.api.routes import api_router, health_router
 from dewaloker_ai.core.config import Settings, get_settings
 from dewaloker_ai.core.logging import configure_logging
@@ -32,7 +33,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application = FastAPI(
         title="Dewaloker AI",
         version=__version__,
-        description="AI service starter. No inference model is configured yet.",
+        description="Source-backed extraction of Indonesian job vacancies from text and posters.",
         docs_url="/docs" if settings.app_env != "production" else None,
         redoc_url=None,
         openapi_url="/openapi.json" if settings.app_env != "production" else None,
@@ -75,6 +76,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     application.include_router(health_router)
     application.include_router(api_router)
+    application.include_router(extraction_router)
     return application
 
 

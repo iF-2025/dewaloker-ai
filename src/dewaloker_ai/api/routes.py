@@ -14,7 +14,7 @@ def live() -> HealthResponse:
 
 @health_router.get("/ready", response_model=HealthResponse)
 def ready() -> HealthResponse:
-    # Readiness covers this service only. No model is loaded in the starter.
+    # Service readiness stays available while extraction uses its rules fallback.
     return HealthResponse()
 
 
