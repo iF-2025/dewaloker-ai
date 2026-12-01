@@ -11,6 +11,8 @@ dependencies = [
   "httpx==0.28.1",
   "scikit-learn>=1.7,<2",
   "pillow>=11,<13",
+  "pypdf>=7.2,<8",
+  "defusedxml>=0.7,<1",
 ]
 
 [dependency-groups]

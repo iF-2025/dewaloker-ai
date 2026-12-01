@@ -26,7 +26,7 @@ def test_capabilities_lists_extraction(client: TestClient) -> None:
     response = client.get("/api/v1/capabilities")
     assert response.status_code == 200
     assert response.json()["model_configured"] is True
-    assert response.json()["features"] == ["text-extraction", "poster-ocr"]
+    assert response.json()["features"] == ["text-extraction", "poster-ocr", "cv-review"]
 
 
 def test_openapi(client: TestClient) -> None:

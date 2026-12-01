@@ -11,6 +11,7 @@ from starlette.middleware.base import RequestResponseEndpoint
 from starlette.responses import JSONResponse, Response
 
 from dewaloker_ai import __version__
+from dewaloker_ai.api.cv import router as cv_router
 from dewaloker_ai.api.extraction import router as extraction_router
 from dewaloker_ai.api.routes import api_router, health_router
 from dewaloker_ai.core.config import Settings, get_settings
@@ -77,6 +78,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(health_router)
     application.include_router(api_router)
     application.include_router(extraction_router)
+    application.include_router(cv_router)
     return application
 
 

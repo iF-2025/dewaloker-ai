@@ -36,3 +36,7 @@ uv run pytest
 ```
 
 Laporan JSON berisi presisi, recall, F1, serta daftar kolom yang berbeda dari acuan per materi. Ringkasan 20 materi juga tersedia dan mencakup materi pelatihan. Berkas model yang diekspor memakai versi scikit-learn di uv.lock.
+
+## Analisis CV
+
+POST /api/v1/review-cv menerima body PDF teks, DOCX, atau TXT hingga 5 MB. Model TF-IDF membandingkan keterampilan yang terbaca dengan delapan profil bidang kerja. Respons berisi struktur yang terdeteksi, keterampilan, bidang relevan, dan saran. File diproses sementara di memori. Layanan FastAPI berada di jaringan internal, dan API Go memeriksa sesi pengguna sebelum meneruskan unggahan.
