@@ -144,9 +144,12 @@ SUGGESTIONS = {
 
 ALL_SKILLS = tuple(dict.fromkeys(skill for skills in PROFILES.values() for skill in skills))
 SKILL_PATTERNS = {
-    skill: re.compile(r"(?<![\w.])" + re.escape(skill) + r"(?![\w.])", re.IGNORECASE)
+    skill: re.compile(r"(?<!\w)" + re.escape(skill) + r"(?!\w)", re.IGNORECASE)
     for skill in ALL_SKILLS
 }
+CONTACT_PATTERN = re.compile(
+    r"\b(?:https?://|www\.)\S+|\b[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}", re.IGNORECASE
+)
 
 
 class CVInputError(ValueError):
@@ -236,7 +239,8 @@ def role_model() -> tuple[Any, Any]:
 
 
 def review_cv(text: str) -> CVReview:
-    skills = [skill for skill, pattern in SKILL_PATTERNS.items() if pattern.search(text)]
+    skills_text = CONTACT_PATTERN.sub(" ", text)
+    skills = [skill for skill, pattern in SKILL_PATTERNS.items() if pattern.search(skills_text)]
     vectorizer, vectors = role_model()
     skill_text = " ".join(skills)
     similarity = (vectorizer.transform([skill_text]) @ vectors.T).toarray()[0]
