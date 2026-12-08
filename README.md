@@ -40,3 +40,7 @@ Laporan JSON berisi presisi, recall, F1, serta daftar kolom yang berbeda dari ac
 ## Analisis CV
 
 POST /api/v1/review-cv menerima body PDF teks, DOCX, atau TXT hingga 5 MB. Model TF-IDF membandingkan keterampilan yang terbaca dengan delapan profil bidang kerja. Respons berisi struktur yang terdeteksi, keterampilan, bidang relevan, dan saran. File diproses sementara di memori. Layanan FastAPI berada di jaringan internal, dan API Go memeriksa sesi pengguna sebelum meneruskan unggahan.
+
+## Ringkasan generatif
+
+POST /api/v1/refine merapikan persyaratan dan cara melamar lewat model bahasa pada API yang kompatibel dengan OpenAI. Fitur mati secara bawaan (GENERATIVE_ENABLED=false) dan alur ekstraksi tidak bergantung padanya. Atur GENERATIVE_API_URL, GENERATIVE_API_KEY, dan GENERATIVE_MODEL untuk menyalakannya. Hanya satu permintaan aktif, dengan timeout 30 detik dan satu percobaan ulang untuk timeout atau galat server. Kuota habis (429) tidak diulang. Baris perintah palsu dibuang sebelum dikirim, keluaran harus sesuai skema, dan angka, email, tautan, serta sebagian besar kata harus ada pada teks sumber, jika tidak hasil ditolak (502). Hasilnya hanya saran. Layanan tidak mengubah kolom hasil ekstraksi. Galat: 503 generative_disabled, generative_busy, atau generative_unavailable; 502 generative_invalid_output.
