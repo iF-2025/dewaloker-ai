@@ -1,7 +1,7 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import AnyHttpUrl
+from pydantic import AnyHttpUrl, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -11,6 +11,11 @@ class Settings(BaseSettings):
     app_env: Literal["development", "test", "production"] = "development"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
     cors_origins: list[AnyHttpUrl] = []
+    # Optional generative summary. Any OpenAI-compatible chat completions API works.
+    generative_enabled: bool = False
+    generative_api_url: AnyHttpUrl | None = None
+    generative_api_key: SecretStr | None = None
+    generative_model: str = ""
 
 
 @lru_cache
