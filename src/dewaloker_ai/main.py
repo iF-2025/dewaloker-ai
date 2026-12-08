@@ -1,3 +1,4 @@
+import asyncio
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -13,6 +14,7 @@ from starlette.responses import JSONResponse, Response
 from dewaloker_ai import __version__
 from dewaloker_ai.api.cv import router as cv_router
 from dewaloker_ai.api.extraction import router as extraction_router
+from dewaloker_ai.api.generative import router as generative_router
 from dewaloker_ai.api.routes import api_router, health_router
 from dewaloker_ai.core.config import Settings, get_settings
 from dewaloker_ai.core.logging import configure_logging
@@ -27,6 +29,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         async with httpx.AsyncClient(timeout=httpx.Timeout(10.0, connect=3.0)) as client:
             application.state.http_client = client
+            application.state.generative_slot = asyncio.Semaphore(1)
             logger.info("service started")
             yield
             logger.info("service stopped")
@@ -40,6 +43,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         openapi_url="/openapi.json" if settings.app_env != "production" else None,
         lifespan=lifespan,
     )
+    application.state.settings = settings
     if settings.cors_origins:
         application.add_middleware(
             CORSMiddleware,
@@ -79,6 +83,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(api_router)
     application.include_router(extraction_router)
     application.include_router(cv_router)
+    application.include_router(generative_router)
     return application
 
 
