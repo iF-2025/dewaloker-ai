@@ -1,7 +1,7 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import AnyHttpUrl
+from pydantic import AnyHttpUrl, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -11,6 +11,16 @@ class Settings(BaseSettings):
     app_env: Literal["development", "test", "production"] = "development"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
     cors_origins: list[AnyHttpUrl] = []
+    # Optional generative feature. Off unless explicitly enabled and a key is present.
+    llm_enabled: bool = False
+    anthropic_api_key: SecretStr | None = None
+    llm_model: str = "claude-haiku-5-5"
+    llm_timeout_seconds: float = 30.0
+
+    @property
+    def llm_available(self) -> bool:
+        key = self.anthropic_api_key
+        return self.llm_enabled and key is not None and bool(key.get_secret_value().strip())
 
 
 @lru_cache

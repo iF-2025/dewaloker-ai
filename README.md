@@ -13,6 +13,12 @@ uv run uvicorn dewaloker_ai.main:app --reload --host 127.0.0.1 --port 8000
 
 POST /api/v1/extract menerima JSON dengan properti text, body image/jpeg, atau body image/png. Batas input 10.000 karakter untuk teks dan 5 MB untuk poster. Layanan mencoba ulang pembacaan OCR satu kali dengan segmentasi halaman berbeda. Endpoint kesehatan tersedia, dan /docs aktif pada lingkungan pengembangan.
 
+## Saran AI (opsional)
+
+`POST /api/v1/tidy` merapikan persyaratan dan cara melamar hanya dari teks sumber memakai Claude (`claude-haiku-5-5`, timeout 30 detik, satu percobaan ulang). Fitur ini **mati secara default**: aktif hanya jika `LLM_ENABLED=true` dan `ANTHROPIC_API_KEY` terisi. Tanpa keduanya endpoint menjawab 503 `llm_disabled` dan alur inti tetap berjalan.
+
+Keluaran divalidasi terhadap skema, lalu dibuang jika memuat email, tautan, nomor telepon, atau angka yang tidak ada pada sumber. Hasilnya hanya saran dan tidak menyentuh basis data.
+
 ## Pelatihan dan evaluasi
 
 Segmen dilabeli pada satu dari enam kolom atau other. Normalisasi mengubah huruf menjadi lowercase, merapikan spasi, dan mengganti URL, email, serta tanggal lengkap dengan token. Dua pengklasifikasi regresi logistik membandingkan fitur TF-IDF unigram/bigram kata dengan kombinasi fitur kata dan n-gram karakter. Aturan menangani penanda kolom dan format yang eksplisit. Baseline hanya memakai aturan.
