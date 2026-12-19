@@ -30,7 +30,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         async with httpx.AsyncClient(timeout=httpx.Timeout(10.0, connect=3.0)) as client:
             application.state.http_client = client
-            application.state.llm = build_tidier(settings)
+            application.state.llm = build_tidier(settings, client)
             logger.info("service started")
             yield
             logger.info("service stopped")

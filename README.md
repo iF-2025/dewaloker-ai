@@ -15,7 +15,7 @@ POST /api/v1/extract menerima JSON dengan properti text, body image/jpeg, atau b
 
 ## Saran AI (opsional)
 
-`POST /api/v1/tidy` merapikan persyaratan dan cara melamar hanya dari teks sumber memakai Claude (`claude-haiku-5-5`, timeout 30 detik, satu percobaan ulang). Fitur ini **mati secara default**: aktif hanya jika `LLM_ENABLED=true` dan `ANTHROPIC_API_KEY` terisi. Tanpa keduanya endpoint menjawab 503 `llm_disabled` dan alur inti tetap berjalan.
+`POST /api/v1/tidy` merapikan persyaratan dan cara melamar dari teks sumber memakai Gemini. Set `LLM_ENABLED=true` dan `GEMINI_API_KEY` pada layanan AI untuk mengaktifkannya. Model bawaan adalah `gemini-3.5-flash-lite` dan dapat diganti lewat `LLM_MODEL`. Gemini diberi waktu hingga 30 detik, termasuk satu percobaan ulang untuk kegagalan sementara. Saat fitur mati, endpoint menjawab 503 `llm_disabled`.
 
 Keluaran divalidasi terhadap skema, lalu dibuang jika memuat email, tautan, nomor telepon, atau angka yang tidak ada pada sumber. Hasilnya hanya saran dan tidak menyentuh basis data.
 

@@ -13,7 +13,6 @@ dependencies = [
   "pillow>=11,<13",
   "pypdf>=7.2,<8",
   "defusedxml>=0.7,<1",
-  "anthropic>=2.21.0",
 ]
 
 [dependency-groups]
