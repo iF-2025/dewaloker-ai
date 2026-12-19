@@ -13,6 +13,12 @@ uv run uvicorn dewaloker_ai.main:app --reload --host 127.0.0.1 --port 8000
 
 POST /api/v1/extract menerima JSON dengan properti text, body image/jpeg, atau body image/png. Batas input 10.000 karakter untuk teks dan 5 MB untuk poster. Layanan mencoba ulang pembacaan OCR satu kali dengan segmentasi halaman berbeda. Endpoint kesehatan tersedia, dan /docs aktif pada lingkungan pengembangan.
 
+## Saran AI (opsional)
+
+`POST /api/v1/tidy` merapikan persyaratan dan cara melamar dari teks sumber memakai Gemini. Set `LLM_ENABLED=true` dan `GEMINI_API_KEY` pada layanan AI untuk mengaktifkannya. Model bawaan adalah `gemini-3.5-flash-lite` dan dapat diganti lewat `LLM_MODEL`. Gemini diberi waktu hingga 30 detik, termasuk satu percobaan ulang untuk kegagalan sementara. Saat fitur mati, endpoint menjawab 503 `llm_disabled`.
+
+Keluaran divalidasi terhadap skema, lalu dibuang jika memuat email, tautan, nomor telepon, atau angka yang tidak ada pada sumber. Hasilnya hanya saran dan tidak menyentuh basis data.
+
 ## Pelatihan dan evaluasi
 
 Segmen dilabeli pada satu dari enam kolom atau other. Normalisasi mengubah huruf menjadi lowercase, merapikan spasi, dan mengganti URL, email, serta tanggal lengkap dengan token. Dua pengklasifikasi regresi logistik membandingkan fitur TF-IDF unigram/bigram kata dengan kombinasi fitur kata dan n-gram karakter. Aturan menangani penanda kolom dan format yang eksplisit. Baseline hanya memakai aturan.

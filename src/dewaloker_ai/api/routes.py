@@ -1,4 +1,4 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 
 from dewaloker_ai import __version__
 from dewaloker_ai.schemas.health import CapabilitiesResponse, HealthResponse
@@ -19,5 +19,8 @@ def ready() -> HealthResponse:
 
 
 @api_router.get("/capabilities", response_model=CapabilitiesResponse)
-def capabilities() -> CapabilitiesResponse:
-    return CapabilitiesResponse(version=__version__)
+def capabilities(request: Request) -> CapabilitiesResponse:
+    response = CapabilitiesResponse(version=__version__)
+    if getattr(request.app.state, "llm", None) is not None:
+        response.features.append("tidy")
+    return response
